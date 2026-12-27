@@ -7,4 +7,6 @@ Unofficial mirror of the [React Hook Form](https://react-hook-form.com) document
 - **Package repo:** https://github.com/everything-dies/paso-inferior
 - **Official React Hook Form docs:** https://react-hook-form.com
 
+The setup, migration, and host-framework integration guides cover `@everything-dies/paso-inferior` v0.4.0.
+
 Every `@everything-dies/paso-inferior` code block in MDX is compiled at build time via `scripts/compile-paso-blocks.mjs`, enabling the inline **Compiled RHF v8** toggle button on each block.

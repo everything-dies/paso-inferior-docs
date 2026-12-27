@@ -16,7 +16,7 @@ React Hook Form manages form values, validation, errors, and submission while wo
 npm install react-hook-form @everything-dies/paso-inferior @hookform/resolvers zod
 ```
 
-Add the build-time plugin once in `vite.config.ts` (or Babel via `@everything-dies/paso-inferior/babel`):
+Add the build-time plugin once in `vite.config.ts` (see [bundler setup](/get-started#Bundlers) for other tools):
 
 ```ts copy
 import { defineConfig } from "vite"
@@ -115,6 +115,133 @@ Use `defaultValues` for the initial value of every field. This gives React Hook 
 | Submit to an API or Server Action             | [Form component](/docs/useform/form)                                                                |
 | Build with React Native                       | [React Native](/get-started#ReactNative)                                                            |
 | Add end-to-end TypeScript types               | [TypeScript](/get-started#TypeScript)                                                               |
+
+## Bundler setup {#Bundlers}
+
+The examples use `@everything-dies/paso-inferior` v0.4.0. Run its transform before JSX compilation. For Vite, place `pasoInferior()` before the React plugin, as shown above.
+
+### Next.js
+
+Wrap your Next.js configuration to install the loader for both Turbopack and Webpack:
+
+```ts copy
+// next.config.ts
+import { withPasoInferior } from "@everything-dies/paso-inferior/next"
+
+export default withPasoInferior({})
+```
+
+The wrapper preserves the existing Webpack callback and adds a pre-loader. See the [Next.js guide](/integrations/nextjs) for Client Components and Server Actions.
+
+### Babel
+
+Use the Babel plugin for a Babel-based build, including Webpack, Jest, or Expo:
+
+```js copy
+import { pasoInferiorBabel } from "@everything-dies/paso-inferior/babel"
+
+export default { plugins: [pasoInferiorBabel()] }
+```
+
+### Webpack loader
+
+For a direct Webpack setup, add the exported loader as a pre-loader before JSX compilation:
+
+```js copy
+export default {
+  module: {
+    rules: [
+      {
+        test: /\.[cm]?[jt]sx?$/,
+        exclude: /node_modules/,
+        enforce: "pre",
+        use: ["@everything-dies/paso-inferior/loader"],
+      },
+    ],
+  },
+}
+```
+
+## Migrate existing forms {#Migration}
+
+The AST codemod accepts files or directories containing JavaScript or TypeScript React Hook Form v7 or v8 code. It scans the current directory when no path is supplied. Dry-run is the default and reports files that would change; `--write` applies changes in place. Use `-h` or `--help` for usage.
+
+```bash copy
+npx @everything-dies/paso-inferior migrate src/
+npx @everything-dies/paso-inferior migrate src/ --write
+```
+
+For example, this form:
+
+```tsx copy
+import { useForm } from "react-hook-form"
+
+export function Example() {
+  const { register } = useForm()
+  return <input {...register("email")} />
+}
+```
+
+becomes:
+
+```tsx copy
+import { useForm } from "@everything-dies/paso-inferior"
+
+export function Example() {
+  const f = useForm()
+  return <input bind={f.email} />
+}
+```
+
+Each changed file is checked by the transform before it is written. Complex custom registration rules can remain unchanged; review the resulting changes and test the forms after migration.
+
+## Host-framework forms and field types {#ExternalForms}
+
+Framework authors can transform an injected form handle without a local `useForm` call. Supply `externalForms` to `transformSource`; `controlExpr` is an expression in the transformed component's scope that resolves to its RHF form object. For example, a host that injects `signIn` can compile `bind={signIn.fields.username}`:
+
+```ts copy
+import { transformSource } from "@everything-dies/paso-inferior/transform"
+
+const result = transformSource(source, {
+  filename: "render.tsx",
+  externalForms: [
+    {
+      formId: "signIn",
+      controlExpr: "signIn.control",
+      nativeAttr: "bind",
+      noHooks: true,
+    },
+  ],
+})
+```
+
+Here `signIn.control` is the injected RHF form object, not just its RHF `control` property. `nativeAttr: "bind"` leaves native `field` attributes to the host; the default `"both"` transforms both `bind` and `field`. `noHooks: true` rejects usages that would require hoisted hooks, allowing hookless render layers. Optional `fieldsRootId`, `fieldAliases`, `stateId`, and `stateAliases` describe destructured handles; `preserveRuntimeRefs` defaults to `true` for external forms.
+
+For a custom controlled component using a paso-inferior field, type its prop with `FieldHandle` and pass it to `useController`:
+
+```tsx copy
+import { useController, type FieldHandle } from "@everything-dies/paso-inferior"
+
+function NameInput({ field }: { field: FieldHandle<string> }) {
+  const { field: input } = useController(field)
+  return <input {...input} />
+}
+```
+
+To accept a host's own field descriptor on native `field` attributes, augment the package registry instead of redeclaring React's input attributes. The host still owns the runtime or transform behavior for its descriptor:
+
+```ts copy
+import "@everything-dies/paso-inferior"
+import type { HostField } from "./host"
+
+declare module "@everything-dies/paso-inferior" {
+  interface PasoFieldAttributeTypes {
+    host: HostField
+  }
+}
+```
+
+The registry extends the types accepted by `field` on `input`, `select`, and `textarea`; it does not configure `externalForms` or type custom component props automatically.
 
 ## React Web Video Tutorial {#ReactWebVideoTutorial}
 
