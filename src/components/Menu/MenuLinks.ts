@@ -556,6 +556,18 @@ export const getStartedLinks: Pages = [
     pathname: "#Quickstart",
   },
   {
+    name: "Bundler setup",
+    pathname: "#Bundlers",
+  },
+  {
+    name: "Migrate existing forms",
+    pathname: "#Migration",
+  },
+  {
+    name: "Host-framework forms and field types",
+    pathname: "#ExternalForms",
+  },
+  {
     name: "React Web Video Tutorial",
     pathname: "#ReactWebVideoTutorial",
   },
