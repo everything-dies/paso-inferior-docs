@@ -1,0 +1,120 @@
+---
+title: Watch
+seoTitle: "Watch Component: Render React Form Values"
+description: React component that subscribes to form input changes.
+metaDescription: A React component that subscribes to form input changes and re-renders only its children, scoping updates for better performance.
+sidebar: apiLinks
+---
+
+## \</> `Watch:` <TypeText>[WatchProps](/ts#WatchProps)</TypeText> <Since version="7.65.0" />
+
+A React Hook Form component that provides the same functionality as `useWatch`, but in component form. Instead of using the hook inside another component, you can use `<Watch />` directly in your JSX to subscribe to and render form values.
+
+### Props
+
+---
+
+| Name           | Type                                                 | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| -------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `name`         | <TypeText>string \| string[] \| undefined</TypeText> | Name of the field(s) to subscribe to. The `names` prop is deprecated and will be renamed to `name` in the next major release; use `name` in new code.                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `control`      | <TypeText>Object</TypeText>                          | [`control`](/docs/useform/control) object provided by `useForm`. It's optional if you are using `FormProvider`.                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `compute`      | <TypeText>function</TypeText>                        | <p>Subscribe to selective and computed form values.</p><ul><li>Subscribe to the entire form but only return updated value with certain condition<CodeArea withOutCopy rawData={`const watchedValue = useWatch({\n  compute: (data: FormValue) => { \n    if (data.test?.length) return data.test; \n\n    return ''; \n  }, \n});`}/></li><li>Subscribe to a specific form value state<CodeArea withOutCopy rawData={`const watchedValue = useWatch({\n  name: 'test', \n  compute: (data: string) => { \n    return data.length ? data : ''; \n  }, \n});`}/></li></ul> |
+| `defaultValue` | <TypeText>unknown</TypeText>                         | Fallback value returned before the form has mounted and no current value exists yet. Once the form is mounted, the actual current form value takes precedence over this fallback.                                                                                                                                                                                                                                                                                                                                                                                        |
+| `disabled`     | <TypeText>boolean = false</TypeText>                 | Option to disable the subscription.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `exact`        | <TypeText>boolean = false</TypeText>                 | Enable exact name matching. When `false` (default), the subscription fires when the subscribed name is a prefix of the changed field name, or vice versa. <Since version="7.81.0" /> When `true`, it fires when the subscribed field itself or one of its ancestor paths is updated, but not when a nested child path changes. See [`useWatch`](/docs/usewatch) for details.                                                                                                                                                                                             |
+| `render`       | <TypeText>Function</TypeText>                        | Subscribes to specified form field(s) and re-renders its child function whenever the values change. This allows you to declaratively consume form values in JSX without manually wiring up state.                                                                                                                                                                                                                                                                                                                                                                        |
+
+### Examples
+
+---
+
+```tsx copy
+import { useForm } from "@everything-dies/paso-inferior"
+
+const App = () => {
+  const f = useForm({ defaultValues: { foo: "", bar: "" } })
+
+  return (
+    <div>
+      <form>
+        <input bind={f.foo} />
+        <input bind={f.bar} />
+      </form>
+      {/* compiles to <Watch control={control} name="foo" render={...} /> */}
+      <span>{f.foo.value}</span>
+    </div>
+  )
+}
+```
+
+### Tips
+
+---
+
+- Show and hide fields without re-rendering the whole form (compiles directly to `<Watch>`):
+
+  ```tsx
+  import { useForm } from "@everything-dies/paso-inferior"
+
+  function ContactForm() {
+    const f = useForm({ defaultValues: { hasPhone: false, phone: "" } })
+    return (
+      <form>
+        <input type="checkbox" bind={f.hasPhone} />
+        {f.hasPhone.value && <input bind={f.phone} shouldUnregister />}
+      </form>
+    )
+  }
+  ```
+
+- Use `compute` to re-render only when a derived value changes. For example, with `name="items"`, `compute={(items = []) => items.length}` re-renders only when the number of items changes.
+- `Watch` is a component, so you can render it conditionally or inside a list. Hooks such as `useWatch` cannot be called that way.
+
+### Troubleshooting
+
+---
+
+<Troubleshoot>
+
+#### `Watch` cannot find the form control
+
+<Why>
+
+The component has no `control` prop and is not rendered inside the matching [`FormProvider`](/docs/formprovider).
+
+</Why>
+
+<Fix>
+
+Pass `control` from the same `useForm` instance that owns the fields, or render `Watch` under `<FormProvider {...methods}>`.
+
+</Fix>
+
+</Troubleshoot>
+
+<Troubleshoot>
+
+#### The rendered value is `undefined` on the first render
+
+<Why>
+
+The watched field has not registered yet and no initial value is available.
+
+</Why>
+
+<Fix>
+
+Set the field in `defaultValues` on `useForm`, or pass `defaultValue` to `Watch`:
+
+```javascript
+<Watch
+  control={control}
+  name="email"
+  defaultValue=""
+  render={(email) => <span>{email}</span>}
+/>
+```
+
+</Fix>
+
+</Troubleshoot>

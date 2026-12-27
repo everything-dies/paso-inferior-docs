@@ -1,0 +1,340 @@
+---
+title: watch
+seoTitle: "watch: Track React Form Values"
+description: Subscribe to input value changes and trigger re-renders.
+metaDescription: Subscribe to one or more input value changes and trigger re-renders. Useful for conditional form logic and dependent field calculations.
+sidebar: apiLinks
+---
+
+## \</> `watch:` <TypeText>[UseFormWatch](/ts#UseFormWatch)</TypeText>
+
+This method watches specified inputs and returns their values. It is useful for rendering input values and determining what to render based on conditions.
+
+### Overloads
+
+---
+
+This function has four overloads:
+
+- <TypeText>`watch(name: string, defaultValue?: unknown): unknown`</TypeText>
+- <TypeText>`watch(names: string[], defaultValue?: {[key:string]: unknown}): unknown[]`</TypeText>
+- <TypeText>`watch(): {[key:string]: unknown}`</TypeText>
+- <TypeText>`watch(callback, defaultValues?): { unsubscribe: () => void }`</TypeText> _(deprecated, see below)_
+
+The explanation of each of these four overloads follows below.
+
+#### 1-a. Watching single field <TypeText>`watch(name: string, defaultValue?: unknown): unknown`</TypeText>
+
+---
+
+Call `watch` inside your component to subscribe to a field's value and re-render when it changes.
+
+**Params**
+
+| Name           | Type                           | Description                         |
+| -------------- | ------------------------------ | ----------------------------------- |
+| `name`         | <TypeText>`string`</TypeText>  | the field name                      |
+| `defaultValue` | <TypeText>`unknown`</TypeText> | _optional_. default value for field |
+
+**Returns** the single field value.
+
+```tsx
+const name = watch("name")
+```
+
+#### 1-b. Watching some fields <TypeText>`watch(names: string[], defaultValue?: {[key:string]: unknown}): unknown[]`</TypeText>
+
+---
+
+Call `watch` inside your component to subscribe to an array of fields and re-render when any of them change.
+
+**Params**
+
+| Name           | Type                                           | Description                           |
+| -------------- | ---------------------------------------------- | ------------------------------------- |
+| `names`        | <TypeText>`string[]`</TypeText>                | the field names                       |
+| `defaultValue` | <TypeText>`{[key:string]: unknown}`</TypeText> | _optional_. default values for fields |
+
+**Returns** an array of field values.
+
+```tsx
+const [name, name1] = watch(["name", "name1"])
+```
+
+#### 1-c. Watching the entire form <TypeText>`watch(): {[key:string]: unknown}`</TypeText>
+
+---
+
+Watch and subscribe to the entire form's changes based on `onChange`, triggering re-renders at the `useForm` level.
+
+**Params** None
+
+**Returns** the entire form values.
+
+```tsx
+const formValues = watch()
+```
+
+#### 2. <b>Deprecated:</b> consider use or migrate to [subscribe](/docs/useform/subscribe). Watching with callback fn <TypeText>`watch(callback: (data, { name, type }) => void, defaultValues?: {[key:string]: unknown}): { unsubscribe: () => void }`</TypeText> <Since version="7.0.0" />
+
+---
+
+Subscribe to field updates or changes without triggering a re-render.
+
+**Params**
+
+| Name            | Type                                                  | Description                                          |
+| --------------- | ----------------------------------------------------- | ---------------------------------------------------- |
+| `callback`      | <TypeText>`(data, { name, type }) => void`</TypeText> | callback function to subscribe to all fields changes |
+| `defaultValues` | <TypeText>`{[key:string]: unknown}`</TypeText>        | _optional_. defaultValues for the entire form        |
+
+**Returns** object with `unsubscribe` function.
+
+**Callback arguments**
+
+The `type` argument indicates the originating DOM event (typed as `EventType`). For standard web inputs, this is `'change'` when a user updates a field. `type` is `undefined` when the change was triggered programmatically (e.g., via `setValue`, `reset`, or after `unregister`). See [`EventType`](https://github.com/react-hook-form/react-hook-form/blob/master/src/types/events.ts) for the full union (which includes React Native event types).
+
+### Rules
+
+---
+
+- When `defaultValue` is not defined, the first render of `watch` will return `undefined` because it is called before `register`. It's **recommended** to provide `defaultValues` to `useForm` to avoid this behavior, but you can also set an inline `defaultValue` as the second argument.
+- When both `defaultValue` and `defaultValues` are supplied, the value from `defaultValues` takes precedence; the inline `defaultValue` is only used as a fallback when no value exists for that field at all.
+- This API will trigger a re-render at the root of your application or form. Consider using [subscribe](/docs/useform/subscribe) or the [useWatch](/docs/usewatch) API if you experience performance issues. See [which API to use for reading values](/faqs#watchvsgetValuesvsstate).
+- With the [React Compiler](https://react.dev/learn/react-compiler), `watch` keeps the same reference across renders, so the compiler may cache its result and render stale values. Use [useWatch](/docs/usewatch) in compiled components, or opt out with `"use no memo"`.
+- The `watch` result is optimized for the render phase rather than `useEffect` dependencies. To detect value updates, you may want to use an external custom hook for value comparison.
+
+### Examples
+
+---
+
+#### Watch in a Form
+
+<TabGroup buttonLabels={["TS", "JS"]}>
+
+```tsx copy sandbox="https://codesandbox.io/s/react-hook-form-watch-v7-ts-8et1d"
+import { useForm } from "react-hook-form"
+
+interface IFormInputs {
+  name: string
+  showAge: boolean
+  age: number
+}
+
+function App() {
+  const {
+    register,
+    watch,
+    formState: { errors },
+    handleSubmit,
+  } = useForm<IFormInputs>()
+  const watchShowAge = watch("showAge", false) // you can supply default value as second argument
+  const watchAllFields = watch() // when you pass nothing as an argument, you are watching everything
+  const watchFields = watch(["showAge", "age"]) // you can also target specific fields by their names
+
+  const onSubmit = (data: IFormInputs) => console.log(data)
+
+  return (
+    <>
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <input {...register("name", { required: true, maxLength: 50 })} />
+        <input type="checkbox" {...register("showAge")} />
+        {/* based on yes selection to display Age Input*/}
+        {watchShowAge && (
+          <input type="number" {...register("age", { min: 50 })} />
+        )}
+        <input type="submit" />
+      </form>
+    </>
+  )
+}
+```
+
+```javascript copy sandbox="https://codesandbox.io/s/react-hook-form-watch-v7-qbxd7"
+import { useForm } from "react-hook-form"
+
+function App() {
+  const {
+    register,
+    watch,
+    formState: { errors },
+    handleSubmit,
+  } = useForm()
+  const watchShowAge = watch("showAge", false) // you can supply default value as second argument
+  const watchAllFields = watch() // when you pass nothing as an argument, you are watching everything
+  const watchFields = watch(["showAge", "number"]) // you can also target specific fields by their names
+
+  const onSubmit = (data) => console.log(data)
+
+  return (
+    <>
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <input type="checkbox" {...register("showAge")} />
+
+        {/* based on yes selection to display Age Input*/}
+        {watchShowAge && (
+          <input type="number" {...register("age", { min: 50 })} />
+        )}
+
+        <input type="submit" />
+      </form>
+    </>
+  )
+}
+```
+
+</TabGroup>
+
+#### Watch in Field Array
+
+<TabGroup buttonLabels={["TS", "JS"]}>
+
+```tsx copy sandbox="https://codesandbox.io/s/watch-with-usefieldarray-z54xwd"
+import { useForm, useFieldArray } from "react-hook-form"
+
+type FormValues = {
+  test: {
+    firstName: string
+    lastName: string
+  }[]
+}
+
+function App() {
+  const { register, control, handleSubmit, watch } = useForm<FormValues>()
+  const { fields, remove, append } = useFieldArray({
+    name: "test",
+    control,
+  })
+  const onSubmit = (data: FormValues) => console.log(data)
+
+  console.log(watch("test"))
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)}>
+      {fields.map((field, index) => {
+        return (
+          <div key={field.id}>
+            <input
+              defaultValue={field.firstName}
+              {...register(`test.${index}.firstName`)}
+            />
+            <input
+              defaultValue={field.lastName}
+              {...register(`test.${index}.lastName`)}
+            />
+            <button type="button" onClick={() => remove(index)}>
+              Remove
+            </button>
+          </div>
+        )
+      })}
+      <button
+        type="button"
+        onClick={() =>
+          append({
+            firstName: "bill",
+            lastName: "luo",
+          })
+        }
+      >
+        Append
+      </button>
+    </form>
+  )
+}
+```
+
+```javascript copy sandbox="https://codesandbox.io/s/watch-with-usefieldarray-52yy3z"
+import { useForm, useFieldArray } from "react-hook-form"
+
+function App() {
+  const { register, control, handleSubmit, watch } = useForm()
+  const { fields, remove, append } = useFieldArray({
+    name: "test",
+    control,
+  })
+  const onSubmit = (data) => console.log(data)
+
+  console.log(watch("test"))
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)}>
+      {fields.map((field, index) => {
+        return (
+          <div key={field.id}>
+            <input
+              defaultValue={field.firstName}
+              {...register(`test.${index}.firstName`)}
+            />
+            <input
+              defaultValue={field.lastName}
+              {...register(`test.${index}.lastName`)}
+            />
+            <button type="button" onClick={() => remove(index)}>
+              Remove
+            </button>
+          </div>
+        )
+      })}
+      <button
+        type="button"
+        onClick={() =>
+          append({
+            firstName: "bill",
+            lastName: "luo",
+          })
+        }
+      >
+        Append
+      </button>
+    </form>
+  )
+}
+```
+
+</TabGroup>
+
+### Video
+
+---
+
+<YouTube youTubeId="3qLd69WMqKk" />
+
+### Tips
+
+---
+
+- `watch` is fine for small forms and for simple conditional fields, such as `watch("hasPhone") && <input {...register("phone")} />`. As the form grows, move the watched part into a child component with [`useWatch`](/docs/usewatch) or the [`Watch`](/docs/usewatch/watch) component.
+- Watch only the fields you need, for example `watch("country")` and not `watch()`. Watching the whole form re-renders the host component on every key press.
+- To run side effects when values change, such as saving to `localStorage` or calling an analytics API, use [`subscribe`](/docs/useform/subscribe). It does not re-render.
+
+### Troubleshooting
+
+---
+
+<Troubleshoot>
+
+#### A `useEffect` that depends on `watch()` runs on every render
+
+<Why>
+
+`watch()` returns a new object on every render, even when no value changed, so React always sees a changed dependency.
+
+</Why>
+
+<Fix>
+
+To run code when values change, use [`subscribe`](/docs/useform/subscribe) instead of an effect. To render values, use [`useWatch`](/docs/usewatch), which returns the same value until a watched field changes.
+
+```javascript
+useEffect(() => {
+  return subscribe({
+    formState: { values: true },
+    callback: ({ values }) => save(values),
+  })
+}, [subscribe])
+```
+
+</Fix>
+
+</Troubleshoot>

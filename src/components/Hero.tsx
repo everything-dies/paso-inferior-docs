@@ -1,0 +1,60 @@
+import Link from "next/link"
+import home from "../data/home"
+import FormPlayground from "./FormPlayground"
+import useCopy from "./utils/useCopy"
+import styles from "./Hero.module.css"
+
+const INSTALL = "npm install react-hook-form @everything-dies/paso-inferior"
+
+export default function Hero() {
+  const { copy, copyLabel } = useCopy()
+
+  return (
+    <>
+      <section className={styles.hero} id="main">
+        <h1 className={styles.headline}>
+          The React form library <span>without the friction.</span>
+        </h1>
+        <p className={styles.slogan}>{home.slogan}</p>
+
+        <div className={styles.actions}>
+          <Link href="/get-started" className={styles.primary}>
+            {home.getStarted}
+          </Link>
+          <Link href="/docs" className={styles.secondary}>
+            API Documentation
+          </Link>
+          <a
+            href="https://everything-dies.github.io/paso-inferior/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.secondary}
+          >
+            Side-by-side Playground ↗
+          </a>
+        </div>
+
+        <button
+          type="button"
+          className={styles.install}
+          onClick={() => copy(INSTALL)}
+        >
+          <span className={styles.prompt} aria-hidden>
+            $
+          </span>
+          <code>{INSTALL}</code>
+          <span className={styles.copyHint} aria-live="polite">
+            {copyLabel()}
+          </span>
+        </button>
+      </section>
+
+      <section className={styles.quickStart} aria-labelledby="quick-start">
+        <p className={styles.eyebrow} id="quick-start">
+          Quick start · try it
+        </p>
+        <FormPlayground />
+      </section>
+    </>
+  )
+}

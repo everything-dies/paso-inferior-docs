@@ -1,0 +1,66 @@
+---
+title: Advanced
+seoTitle: Advanced React Hook Form Patterns
+description: Practical guides for building accessible, reusable, and performant forms
+metaDescription: "Practical React Hook Form guides for editing saved data, server errors, conditional fields, accessibility, performance, testing, and multi-step forms."
+sidebar: advancedLinks
+---
+
+<LegacyAnchorRedirect />
+
+Each guide solves one problem end to end: when you need it, a complete TypeScript example, how it works, and the mistakes to avoid. For a learning path, start with [Guides](/guides). For function signatures and options, see the [API reference](/docs).
+
+## Find a pattern for your task
+
+| I want to…                                          | Start here                                                              |
+| --------------------------------------------------- | ----------------------------------------------------------------------- |
+| Edit an existing record without losing user changes | [Editing saved data](/advanced-usage/editing-saved-data)                |
+| Display API validation errors and allow retries     | [Handling server errors](/advanced-usage/server-errors)                 |
+| Collect data across several steps                   | [Multi-step forms](/advanced-usage/multi-step-forms)                    |
+| Upload files before the form is submitted           | [File uploads](/advanced-usage/file-uploads)                            |
+| Save as the user types, without a submit button     | [Autosave](/advanced-usage/autosave)                                    |
+| Offer several actions, such as Save draft           | [Multiple submit buttons](/advanced-usage/multiple-submit-buttons)      |
+| Submit with React 19 and Next.js                    | [Server Actions](/advanced-usage/server-actions)                        |
+| Show fields based on another input                  | [Conditional fields](/advanced-usage/conditional-fields)                |
+| Avoid re-rendering a large form on every keystroke  | [Isolating form subscriptions](/advanced-usage/isolating-subscriptions) |
+| Make labels, errors, and focus work together        | [Accessibility](/advanced-usage/accessibility)                          |
+| Share form methods with nested components           | [Connect form](/advanced-usage/connect-form)                            |
+| Test validation and submission                      | [Testing forms](/advanced-usage/testing)                                |
+| Use a component library or schema validator         | [Integrations](/integrations)                                           |
+
+## Data and submission
+
+- [Editing saved data](/advanced-usage/editing-saved-data): load a record, keep the user's edits, and save what changed.
+- [Handling server errors](/advanced-usage/server-errors): map API validation errors onto fields and report failed requests.
+- [Multi-step forms](/advanced-usage/multi-step-forms): collect one typed payload across steps, with saved drafts and server validation.
+- [File uploads](/advanced-usage/file-uploads): upload files as they are chosen, and submit when they are ready.
+- [Autosave](/advanced-usage/autosave): save after a pause or when a field loses focus, and keep edits made during a save.
+- [Multiple submit buttons](/advanced-usage/multiple-submit-buttons): run a different action for each button.
+- [Server Actions](/advanced-usage/server-actions): validate on the client, then submit with `useActionState`.
+- [Transform and parse](/advanced-usage/transform-and-parse): convert between input strings and the types you store.
+
+## Dynamic fields
+
+- [Conditional fields](/advanced-usage/conditional-fields): show, hide, and validate fields based on other answers.
+- [Controlled and uncontrolled inputs](/advanced-usage/controlled-and-uncontrolled): mix native inputs with controlled UI components.
+- [Virtualized lists](/advanced-usage/virtualized-lists): keep values and validation for rows that are not mounted.
+- [Opaque types](/advanced-usage/opaque-types): treat Dayjs, Decimal, and other class values as single fields in TypeScript.
+
+## Reusable components
+
+- [Smart form component](/advanced-usage/smart-form-component): a `Form` component that wires registration into its children.
+- [Connect form](/advanced-usage/connect-form): reach form methods from deeply nested inputs.
+- [Error messages](/advanced-usage/error-messages): render validation messages consistently.
+- [Custom resolver](/advanced-usage/custom-hook-with-resolver): write a resolver for any validation library or hand-written rules.
+
+## Performance
+
+- [Isolating form subscriptions](/advanced-usage/isolating-subscriptions): re-render only the components that display a value.
+- [FormProvider performance](/advanced-usage/formprovider-performance): keep context consumers from re-rendering on every change.
+
+## Quality
+
+- [Accessibility](/advanced-usage/accessibility): labels, error announcements, and focus management.
+- [Testing forms](/advanced-usage/testing): test validation and submission the way users interact with the form.
+
+Upgrading an existing project? Follow the [Migrate to v8 guide](/migrate-v7-to-v8).

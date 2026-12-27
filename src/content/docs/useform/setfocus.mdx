@@ -1,0 +1,136 @@
+---
+title: setFocus
+seoTitle: "setFocus: Focus React Form Fields"
+description: Programmatically focus a registered input field.
+metaDescription: Programmatically focus any registered input field, with an option to also select its current value in React Hook Form.
+sidebar: apiLinks
+---
+
+## \</> `setFocus:` <TypeText>[UseFormSetFocus](/ts#UseFormSetFocus)</TypeText>
+
+This method focuses a field by calling `focus()` on its registered ref. For a custom input, pass the registered ref to a focusable ref prop, such as a forwarded `ref` or a component's `inputRef` prop.
+
+### Props
+
+---
+
+| Name      |                | Type                         | Description                                                              |
+| --------- | -------------- | ---------------------------- | ------------------------------------------------------------------------ |
+| `name`    |                | <TypeText>string</TypeText>  | An input field name to focus                                             |
+| `options` | `shouldSelect` | <TypeText>boolean</TypeText> | <Since version="7.27.0" /> Whether to select the input content on focus. |
+
+<Admonition type="important" title="Rules">
+
+- Register a ref that exposes `focus()` so React Hook Form can focus the field.
+- Avoid calling `setFocus` right after `reset` as all input references will be removed by `reset` API.
+
+</Admonition>
+
+### Examples
+
+---
+
+<TabGroup buttonLabels={["TS", "JS"]}>
+
+```tsx copy sandbox="https://codesandbox.io/s/setfocus-rolus"
+import { useEffect } from "react"
+import { useForm } from "react-hook-form"
+
+type FormValues = {
+  firstName: string
+}
+
+export default function App() {
+  const { register, handleSubmit, setFocus } = useForm<FormValues>()
+  const onSubmit = (data: FormValues) => console.log(data)
+
+  useEffect(() => {
+    setFocus("firstName")
+  }, [setFocus])
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)}>
+      <input {...register("firstName")} placeholder="First Name" />
+      <input type="submit" />
+    </form>
+  )
+}
+```
+
+```javascript copy sandbox="https://codesandbox.io/s/setfocus-rolus"
+import { useEffect } from "react"
+import { useForm } from "react-hook-form"
+
+export default function App() {
+  const { register, handleSubmit, setFocus } = useForm()
+  const onSubmit = (data) => console.log(data)
+
+  useEffect(() => {
+    setFocus("firstName")
+  }, [setFocus])
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)}>
+      <input {...register("firstName")} placeholder="First Name" />
+      <input type="submit" />
+    </form>
+  )
+}
+```
+
+</TabGroup>
+
+### Tips
+
+---
+
+- Focus the first field when the form opens:
+
+  ```javascript
+  useEffect(() => {
+    setFocus("firstName")
+  }, [setFocus])
+  ```
+
+- You do not need `setFocus` to focus the first invalid field on submit. [`shouldFocusError`](/docs/useform#shouldFocusError) does this by default.
+- For a component that does not forward a DOM ref, give `field.ref` an object with a `focus` method. See the Tips section of [useController](/docs/usecontroller).
+
+### Troubleshooting
+
+---
+
+<Troubleshoot>
+
+#### `setFocus` does nothing
+
+<Why>
+
+React Hook Form can only focus a mounted field whose DOM ref was received through `register` or `field.ref`. A custom input that drops the ref, or a field that is not currently rendered, has no focusable element.
+
+</Why>
+
+<Fix>
+
+Forward the ref to the actual input. With `Controller`, pass `field.ref` to the component's ref prop (for example, `inputRef`), and call `setFocus` only after the field is mounted.
+
+</Fix>
+
+</Troubleshoot>
+
+<Troubleshoot>
+
+#### Focusing immediately after `reset` does not work
+
+<Why>
+
+`reset` updates the form and its field references. In the same call stack, the target input may not have registered its ref again yet.
+
+</Why>
+
+<Fix>
+
+Focus after React has committed the reset, for example from an effect that runs when the reset state changes. Avoid calling `reset()` and `setFocus()` back-to-back.
+
+</Fix>
+
+</Troubleshoot>

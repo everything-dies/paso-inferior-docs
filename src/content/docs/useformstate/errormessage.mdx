@@ -1,0 +1,289 @@
+---
+title: ErrorMessage
+seoTitle: "ErrorMessage: Display React Form Errors"
+description: Render validation error messages for a field.
+metaDescription: Render validation error messages for a registered field. Supports multiple errors per field and custom message rendering in React Hook Form.
+sidebar: apiLinks
+---
+
+## \</> `ErrorMessage:` <TypeText>Component</TypeText> <Since version="7.88.0" />
+
+A simple component to render associated input's error message. Reads from the `control` prop when supplied, otherwise from the nearest [`FormProvider`](/docs/formprovider).
+
+### Props
+
+---
+
+| Name      | Type                                                                              | Required | Description                                                                                                                                                                                          |
+| --------- | --------------------------------------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`    | <TypeText>string</TypeText>                                                       | ✓        | Name of the field, or a global error path (`root` or `root.*`).                                                                                                                                      |
+| `control` | <TypeText>[Control](/ts#Control)</TypeText>                                       |          | `control` object provided by `useForm`. Optional if you are using `FormProvider`.                                                                                                                    |
+| `as`      | <TypeText>React.ElementType</TypeText>                                            |          | Wrapper component or HTML tag. For example: `as="span"` or `as={Text}`                                                                                                                               |
+| `render`  | <TypeText>`({ message: string, messages?: Object}) => React.ReactNode`</TypeText> |          | This is a [render prop](https://legacy.reactjs.org/docs/render-props.html) for rendering error message or messages.<br/><br/>**Note:** you need to set `criteriaMode` to 'all' for using `messages`. |
+
+### Examples
+
+---
+
+**Single Error Message**
+
+<TabGroup buttonLabels={["TS", "JS"]} >
+
+```tsx copy
+import { useForm } from "@everything-dies/paso-inferior"
+import { z } from "zod"
+
+const schema = z.object({
+  singleErrorInput: z.string().min(1, "This is required."),
+})
+
+export default function App() {
+  const f = useForm(schema, {
+    defaultValues: { singleErrorInput: "" },
+    onSubmit: console.log,
+  })
+
+  return (
+    <form bind={f}>
+      <input bind={f.singleErrorInput} aria-invalid={!!f.singleErrorInput.error} />
+      {f.singleErrorInput.error && <p>{f.singleErrorInput.error}</p>}
+
+      <input type="submit" />
+    </form>
+  )
+}
+```
+
+```javascript copy
+import { useForm } from "@everything-dies/paso-inferior"
+import { z } from "zod"
+
+const schema = z.object({
+  singleErrorInput: z.string().min(1, "This is required."),
+})
+
+export default function App() {
+  const f = useForm(schema, {
+    defaultValues: { singleErrorInput: "" },
+    onSubmit: console.log,
+  })
+
+  return (
+    <form bind={f}>
+      <input bind={f.singleErrorInput} aria-invalid={!!f.singleErrorInput.error} />
+      {f.singleErrorInput.error && <p>{f.singleErrorInput.error}</p>}
+
+      <input type="submit" />
+    </form>
+  )
+}
+```
+
+</TabGroup>
+
+**Multiple Error Messages**
+
+<TabGroup buttonLabels={["TS", "JS"]}>
+
+```tsx copy sandbox="https://codesandbox.io/s/react-hook-form-v6-ts-errormessage-multiple-error-messages-forked-sy5f0"
+import { useForm, ErrorMessage } from "react-hook-form"
+
+interface FormInputs {
+  multipleErrorInput: string
+}
+
+export default function App() {
+  const { register, control, handleSubmit } = useForm<FormInputs>({
+    criteriaMode: "all",
+  })
+  const onSubmit = (data: FormInputs) => console.log(data)
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)}>
+      <input
+        {...register("multipleErrorInput", {
+          required: "This is required.",
+          pattern: {
+            value: /\d+/,
+            message: "This input is number only.",
+          },
+          maxLength: {
+            value: 10,
+            message: "This input exceed maxLength.",
+          },
+        })}
+      />
+      <ErrorMessage
+        control={control}
+        name="multipleErrorInput"
+        render={({ messages }) =>
+          messages &&
+          Object.entries(messages).map(([type, message]) => (
+            <p key={type}>{message}</p>
+          ))
+        }
+      />
+
+      <input type="submit" />
+    </form>
+  )
+}
+```
+
+```javascript copy sandbox="https://codesandbox.io/s/react-hook-form-v7-errormessage-multiple-error-messages-lnvkt"
+import { useForm, ErrorMessage } from "react-hook-form"
+
+export default function App() {
+  const { register, control, handleSubmit } = useForm({
+    criteriaMode: "all",
+  })
+  const onSubmit = (data) => console.log(data)
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)}>
+      <input
+        {...register("multipleErrorInput", {
+          required: "This is required.",
+          pattern: {
+            value: /\d+/,
+            message: "This input is number only.",
+          },
+          maxLength: {
+            value: 10,
+            message: "This input exceed maxLength.",
+          },
+        })}
+      />
+      <ErrorMessage
+        control={control}
+        name="multipleErrorInput"
+        render={({ messages }) =>
+          messages &&
+          Object.entries(messages).map(([type, message]) => (
+            <p key={type}>{message}</p>
+          ))
+        }
+      />
+
+      <input type="submit" />
+    </form>
+  )
+}
+```
+
+</TabGroup>
+
+**With `FormProvider`**
+
+```tsx copy
+import { useForm, FormProvider, ErrorMessage } from "react-hook-form"
+
+function Field() {
+  return <ErrorMessage name="singleErrorInput" />
+}
+
+export default function App() {
+  const methods = useForm()
+
+  return (
+    <FormProvider {...methods}>
+      <form onSubmit={methods.handleSubmit((data) => console.log(data))}>
+        <input
+          {...methods.register("singleErrorInput", {
+            required: "This is required.",
+          })}
+        />
+        <Field />
+
+        <input type="submit" />
+      </form>
+    </FormProvider>
+  )
+}
+```
+
+### Tips
+
+---
+
+- `as` only wraps the message text and does not receive other props. To add a class name, an `id` for `aria-describedby`, or `role="alert"`, use `render`:
+
+  ```javascript
+  <ErrorMessage
+    name="email"
+    render={({ message }) => (
+      <p id="email-error" role="alert" className="field-error">
+        {message}
+      </p>
+    )}
+  />
+  ```
+
+- Each `ErrorMessage` subscribes only to the errors for its `name`, so you can use many of them without re-rendering the whole form.
+- Use `name="root.server"` to show the error set by the [`Form`](/docs/useform/form) component, or any root error you set with [`setError`](/docs/useform/seterror).
+
+### Troubleshooting
+
+---
+
+<Troubleshoot>
+
+#### The field is invalid but `ErrorMessage` renders nothing
+
+<Why>
+
+The validation rule may not include a message. For example, `required: true` creates an error without display text, so the default renderer has nothing to show.
+
+</Why>
+
+<Fix>
+
+Give each rule a message, or use `render` to provide a fallback:
+
+```javascript
+<input {...register("email", { required: "Email is required" })} />
+<ErrorMessage
+  name="email"
+  render={({ message }) => <p role="alert">{message || "Invalid value"}</p>}
+/>
+```
+
+</Fix>
+
+</Troubleshoot>
+
+<Troubleshoot>
+
+#### `messages` is `undefined` in the render prop
+
+<Why>
+
+React Hook Form stores all failed rules in `messages` only when the form uses `criteriaMode: "all"`. The default mode keeps the first relevant error.
+
+</Why>
+
+<Fix>
+
+Initialize the form with `useForm({ criteriaMode: "all" })`, or render the single `message` value instead.
+
+</Fix>
+
+</Troubleshoot>
+
+<Troubleshoot>
+
+#### `ErrorMessage` cannot find the form control
+
+<Why>
+
+No `control` prop was passed and the component is outside a [`FormProvider`](/docs/formprovider).
+
+</Why>
+
+<Fix>
+
+Pass `control` from `useForm`, or place `ErrorMessage` inside `<FormProvider {...methods}>`.
+
+</Fix>
+
+</Troubleshoot>

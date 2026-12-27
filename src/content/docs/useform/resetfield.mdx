@@ -1,0 +1,175 @@
+---
+title: resetField
+seoTitle: "resetField: Reset One React Form Field"
+description: Reset a single field's value and state independently.
+metaDescription: Reset a single field's value and state — errors, dirty, and touched — independently without resetting the entire React Hook Form.
+sidebar: apiLinks
+---
+
+## \</> `resetField:` <TypeText>[UseFormResetField](/ts#UseFormResetField)</TypeText>
+
+Reset an individual field state.
+
+### Props
+
+---
+
+After invoking this function, with default options:
+
+- `isValid` will be reevaluated, unless `keepError: true` is passed.
+- `isDirty` will be reevaluated, unless `keepDirty: true` is passed.
+
+`ResetField` has the ability to retain field state. Here are the options you may want to use:
+
+| Name    |                | Type                         | Description                                                                                                                                                               |
+| ------- | -------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`  |                | <TypeText>string</TypeText>  | registered field name.                                                                                                                                                    |
+| options | `keepError`    | <TypeText>boolean</TypeText> | When set to `true`, field error will be retained.                                                                                                                         |
+|         | `keepDirty`    | <TypeText>boolean</TypeText> | When set to `true`, `dirtyFields` will be retained.                                                                                                                       |
+|         | `keepTouched`  | <TypeText>boolean</TypeText> | When set to `true`, `touchedFields` state will be unchanged.                                                                                                              |
+|         | `defaultValue` | <TypeText>unknown</TypeText> | If omitted, reset the field to its current default value. If provided, set the field to this value and update its default value as well. The value cannot be `undefined`. |
+
+<Admonition type="important" title="Rules">
+
+- `name` must match a registered field name.
+
+  ```javascript
+  register("test")
+  resetField("test") // ✅ register input and resetField works
+  resetField("non-existent-name") // ❌ failed by input not found
+  ```
+
+</Admonition>
+
+### Examples
+
+---
+
+**Reset Field State**
+
+```javascript copy sandbox="https://codesandbox.io/s/priceless-firefly-d0kuv"
+import { useForm } from "react-hook-form"
+
+export default function App() {
+  const {
+    register,
+    resetField,
+    formState: { isDirty, isValid },
+  } = useForm({
+    mode: "onChange",
+    defaultValues: {
+      firstName: "",
+    },
+  })
+  const handleClick = () => resetField("firstName")
+
+  return (
+    <form>
+      <input {...register("firstName", { required: true })} />
+
+      <p>{isDirty && "dirty"}</p>
+      <p>{isValid && "valid"}</p>
+
+      <button type="button" onClick={handleClick}>
+        Reset
+      </button>
+    </form>
+  )
+}
+```
+
+**Reset With Options**
+
+```javascript copy sandbox="https://codesandbox.io/s/resetfield-with-options-iw4wd"
+import { useForm } from "react-hook-form"
+
+export default function App() {
+  const {
+    register,
+    resetField,
+    formState: { isDirty, isValid, errors, touchedFields, dirtyFields },
+  } = useForm({
+    mode: "onChange",
+    defaultValues: {
+      firstName: "",
+    },
+  })
+
+  return (
+    <form>
+      <input {...register("firstName", { required: true })} />
+
+      <p>isDirty: {isDirty && "dirty"}</p>
+      <p>touchedFields: {touchedFields.firstName && "touched field"}</p>
+      <p>dirtyFields:{dirtyFields.firstName && "dirty field"}</p>
+      <p>isValid: {isValid && "valid"}</p>
+      <p>error: {errors.firstName && "error"}</p>
+
+      <hr />
+
+      <button
+        type="button"
+        onClick={() => resetField("firstName", { keepError: true })}
+      >
+        Reset keep error
+      </button>
+      <button
+        type="button"
+        onClick={() => resetField("firstName", { keepTouched: true })}
+      >
+        Reset keep touched fields
+      </button>
+      <button
+        type="button"
+        onClick={() => resetField("firstName", { keepDirty: true })}
+      >
+        Reset keep dirty fields
+      </button>
+      <button
+        type="button"
+        onClick={() => resetField("firstName", { defaultValue: "New" })}
+      >
+        update defaultValue
+      </button>
+    </form>
+  )
+}
+```
+
+### Video
+
+---
+
+The following video tutorial demonstrates `resetField` API.
+
+<YouTube youTubeId="IdLFcNaEFEo" />
+
+### Tips
+
+---
+
+- Use `resetField` for a per-field "Undo" or "Cancel" button in an inline editor. Only that field's value and state change.
+- After you save one field, call `resetField(name, { defaultValue: savedValue })`. The saved value becomes the new default, so the field is no longer dirty.
+- To reset many fields at the same time, use [`reset`](/docs/useform/reset) with the `keep*` options. One call is easier to follow than many `resetField` calls.
+
+### Troubleshooting
+
+---
+
+<Troubleshoot>
+
+#### `resetField` goes back to an empty value instead of the saved one
+
+<Why>
+
+`resetField` restores the field's default value. If you loaded or saved the value with `setValue`, the default value never changed.
+
+</Why>
+
+<Fix>
+
+Pass the saved value as the new default: `resetField("name", { defaultValue: savedValue })`. To load data for the whole form, use [`values`](/docs/useform#values) or [`reset(data)`](/docs/useform/reset).
+
+</Fix>
+
+</Troubleshoot>

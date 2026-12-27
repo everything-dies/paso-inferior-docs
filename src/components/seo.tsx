@@ -1,0 +1,95 @@
+import Head from "next/head"
+import { useRouter } from "next/router"
+
+export const SITE_URL = "https://everything-dies.github.io/paso-inferior-docs"
+const SITE_NAME = "React Hook Form · paso-inferior"
+const DEFAULT_TITLE =
+  "React Hook Form with @everything-dies/paso-inferior — Unofficial v8 Docs Mirror"
+const DEFAULT_DESCRIPTION =
+  "Unofficial mirror of the React Hook Form v8 documentation rewritten with @everything-dies/paso-inferior zero-runtime compile-time field bindings."
+const OG_IMAGE = `${SITE_URL}/images/react-hook-form-og.png`
+
+const organizationSchema = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: SITE_NAME,
+  url: SITE_URL,
+  logo: `${SITE_URL}/images/logo/react-hook-form-logo.png`,
+  sameAs: [
+    "https://github.com/react-hook-form/react-hook-form",
+    "https://twitter.com/HookForm",
+  ],
+}
+
+const websiteSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: SITE_NAME,
+  url: SITE_URL,
+}
+
+function SEO({
+  title,
+  description,
+  jsonLd = [],
+  noindex = true,
+  type = "website",
+}: {
+  title: string
+  description?: string
+  jsonLd?: object[]
+  noindex?: boolean
+  type?: "website" | "article"
+}) {
+  const router = useRouter()
+  // Titles that already carry the brand (e.g. the homepage) skip the suffix.
+  const metaTitle = !title
+    ? DEFAULT_TITLE
+    : title.includes(SITE_NAME)
+      ? title
+      : `${title} | ${SITE_NAME}`
+  const metaDescription = description || DEFAULT_DESCRIPTION
+  const canonical = `${SITE_URL}${router.asPath.split(/[?#]/)[0]}`
+  const schemas = [organizationSchema, websiteSchema, ...jsonLd]
+
+  return (
+    <Head>
+      <title>{metaTitle}</title>
+      <meta name="description" content={metaDescription} key="description" />
+      {noindex ? (
+        <meta name="robots" content="noindex" />
+      ) : (
+        <link rel="canonical" href={canonical} />
+      )}
+
+      {type === "article" && (
+        <link rel="alternate" type="text/markdown" href={`${canonical}.md`} />
+      )}
+      <meta property="og:site_name" content={SITE_NAME} />
+      <meta property="og:title" content={metaTitle} />
+      <meta property="og:description" content={metaDescription} />
+      <meta property="og:type" content={type} />
+      <meta property="og:url" content={canonical} />
+      <meta property="og:image" content={OG_IMAGE} />
+      <meta property="og:image:alt" content={`${SITE_NAME} documentation`} />
+
+      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:site" content="@HookForm" />
+      <meta name="twitter:creator" content="@bluebill1049" />
+      <meta name="twitter:title" content={metaTitle} />
+      <meta name="twitter:description" content={metaDescription} />
+      <meta name="twitter:image" content={OG_IMAGE} />
+      <meta name="twitter:image:alt" content={`${SITE_NAME} documentation`} />
+
+      {schemas.map((schema, i) => (
+        <script
+          key={i}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        />
+      ))}
+    </Head>
+  )
+}
+
+export default SEO

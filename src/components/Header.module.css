@@ -1,0 +1,181 @@
+.logo {
+  height: 80px;
+  fill: white;
+  padding: var(--space-3);
+  border: 8px solid white;
+  border-radius: 20px;
+  background: var(--color-light-pink);
+  margin: -50px auto 0;
+}
+
+.desktopLogo {
+  display: none;
+  position: relative;
+  height: 60px;
+  padding: var(--space-2);
+  border-radius: 12px;
+  background: var(--color-light-pink);
+  border: 4px solid white;
+  top: 10px;
+  margin-right: var(--space-1);
+}
+
+.head {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  flex-direction: column;
+}
+
+.videoHeading {
+  text-align: center;
+  font-weight: normal;
+  line-height: 2;
+  border-bottom: 2px solid var(--color-secondary);
+  display: block;
+  margin-bottom: 0;
+}
+
+.toggleGroup {
+  text-align: center;
+  display: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.toggleGroup > button {
+  width: 155px;
+  color: white;
+  padding: var(--space-2) 25px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  background: black;
+}
+
+.toggleGroup > button:active {
+  transform: none;
+}
+
+.toggleGroup.smallToggleGroup > button {
+  width: 70px;
+  color: white;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid transparent;
+  cursor: pointer;
+  background: black;
+  font-size: var(--text-sm);
+}
+
+.toggleGroup > button:hover {
+  background: var(--color-secondary);
+}
+
+.toggleGroup > button:first-child {
+  border-right: 0;
+  border-top-left-radius: var(--radius-sm);
+  border-bottom-left-radius: var(--radius-sm);
+  border-right: 1px solid var(--color-border);
+}
+
+.toggleGroup > button:disabled {
+  cursor: default;
+  color: currentColor;
+  background: transparent;
+}
+
+.toggleGroup > button:last-child {
+  border-left: 0 !important;
+  border-top-right-radius: var(--radius-sm);
+  border-bottom-right-radius: var(--radius-sm);
+}
+
+.video {
+  width: 100%;
+  border-radius: var(--radius-lg);
+  display: block;
+  box-shadow: var(--shadow-md);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.video:hover {
+  border: 1px solid var(--color-secondary);
+}
+
+.videoWrapperShow {
+  margin-bottom: 100px;
+}
+
+.videoWrapperHide {
+  margin-bottom: 100px;
+}
+
+@media (min-width: 320px) {
+  .logo {
+    height: 120px;
+  }
+}
+
+@media (min-width: 768px) {
+  .logo {
+    display: none;
+  }
+
+  .head {
+    height: auto;
+  }
+
+  .videoHeading {
+    display: none;
+  }
+
+  .desktopLogo {
+    fill: white;
+    display: inline-block;
+  }
+
+  .toggleGroup {
+    display: inline-block;
+    margin: 0 auto var(--space-10);
+  }
+
+  .video {
+    width: 700px;
+    height: 400px;
+    margin: 0 auto var(--space-5);
+  }
+
+  .videoWrapperShow {
+    display: block;
+    margin-bottom: 0;
+  }
+
+  .videoWrapperHide {
+    display: none;
+    margin-bottom: 0;
+  }
+
+  .logoHeading {
+    margin-top: 70px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .video {
+    width: 800px;
+    height: 480px;
+  }
+
+  .logoHeading {
+    margin-top: var(--space-10);
+  }
+}
+
+@media (min-width: 1280px) {
+  .video {
+    width: 980px;
+    height: 600px;
+  }
+}

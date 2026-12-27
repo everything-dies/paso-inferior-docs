@@ -1,0 +1,113 @@
+.buttonWrapper {
+  display: flex;
+  gap: 6px;
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  z-index: 1;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  margin: 0;
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--color-purple);
+  color: rgba(255, 255, 255, 0.65) !important;
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: 400;
+  line-height: 1;
+  text-decoration: none !important;
+  cursor: pointer;
+  transition: var(--transition-interactive);
+}
+
+/* Code blocks stay dark in both themes, so these colors are fixed. */
+.button:hover,
+.button:focus-visible {
+  border-color: #ec5990;
+  background: var(--color-purple);
+  color: #fff !important;
+}
+
+.button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(236, 89, 144, 0.2);
+}
+
+.button:active {
+  transform: translateY(1px);
+}
+
+.codeLink {
+  min-width: 36px;
+  justify-content: center;
+}
+
+.active,
+.active:hover {
+  border-color: rgba(236, 89, 144, 0.45);
+  background: rgba(236, 89, 144, 0.14);
+  color: #f17aa6 !important;
+}
+
+.linkToSandBox > svg {
+  width: 14px;
+  height: 14px;
+}
+
+.linkToSandBox sup {
+  margin-left: 2px !important;
+  font-size: 9px !important;
+  line-height: 0;
+}
+
+:global(.light) .button {
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+:global(.light) .button:hover,
+:global(.light) .button:focus-visible {
+  border-color: #ec5990 !important;
+  background: var(--color-purple);
+  color: #fff !important;
+}
+
+:global(.light) .active,
+:global(.light) .active:hover {
+  border-color: rgba(236, 89, 144, 0.45) !important;
+  background: rgba(236, 89, 144, 0.14);
+}
+
+@media (max-width: 767px) {
+  .button {
+    height: 32px;
+  }
+
+  .buttonWrapper .sandboxName {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  :is(.toolbarInline, .toolbarAbove) :global(.token-line):first-child {
+    padding-top: 36px;
+  }
+}
+
+@media (min-width: 768px) {
+  .toolbarInline :global(.token-line):first-child {
+    padding-right: var(--toolbar-width);
+  }
+
+  .toolbarAbove :global(.token-line):first-child {
+    padding-top: 32px;
+  }
+}

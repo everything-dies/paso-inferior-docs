@@ -1,0 +1,119 @@
+---
+title: React Hook Form with shadcn/ui
+seoTitle: React Hook Form shadcn/ui Guide
+description: Build accessible, type-safe shadcn/ui forms with React Hook Form and Zod.
+metaDescription: Use React Hook Form with shadcn/ui Field and Controller, including selects, Zod validation, default values, and accessible error messages.
+sidebar: integrationLinks
+---
+
+shadcn/ui's [`Field`](https://ui.shadcn.com/docs/components/field) components provide the label, layout, and error message. React Hook Form's [`Controller`](/docs/usecontroller/controller) connects each control to the form.
+
+If your project uses the older `FormField` components, see [Older projects](#Olderprojects).
+
+## Installation
+
+Add the shadcn/ui components, then install React Hook Form with the resolver and schema library used by this example:
+
+```bash
+npx shadcn@latest add field input select button
+npm install react-hook-form @everything-dies/paso-inferior @hookform/resolvers zod
+```
+
+## Complete example
+
+```tsx copy
+"use client"
+
+import { Controller, useForm } from "@everything-dies/paso-inferior"
+import { z } from "zod"
+import { Button } from "@/components/ui/button"
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+
+const schema = z.object({
+  username: z.string().min(2, "Enter at least two characters"),
+  role: z.string().min(1, "Choose a role"),
+})
+
+export function ProfileForm() {
+  const f = useForm(schema, {
+    defaultValues: { username: "", role: "" },
+    onSubmit: console.log,
+  })
+
+  return (
+    <form bind={f}>
+      <FieldGroup>
+        <Field data-invalid={!!f.username.error}>
+          <FieldLabel htmlFor="username">Username</FieldLabel>
+          <f.username as={Input} id="username" />
+          {f.username.error && <FieldError errors={[{ message: f.username.error }]} />}
+        </Field>
+
+        <Controller
+          bind={f.role}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="role">Role</FieldLabel>
+              <Select
+                name={field.name}
+                value={field.value}
+                onValueChange={field.onChange}
+              >
+                <SelectTrigger
+                  id="role"
+                  ref={field.ref}
+                  onBlur={field.onBlur}
+                  aria-invalid={fieldState.invalid}
+                >
+                  <SelectValue placeholder="Choose a role" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="admin">Admin</SelectItem>
+                  <SelectItem value="member">Member</SelectItem>
+                </SelectContent>
+              </Select>
+              <FieldError errors={[fieldState.error]} />
+            </Field>
+          )}
+        />
+
+        <Button type="submit">Save</Button>
+      </FieldGroup>
+    </form>
+  )
+}
+```
+
+How it fits together:
+
+- **`data-invalid` and `aria-invalid` do different jobs.** `data-invalid` on `Field` applies the error styles. `aria-invalid` on the control tells screen readers that the value is invalid.
+- **`FieldError` renders nothing without an error.** You can always render it and pass `[fieldState.error]`.
+- **Text inputs take the whole `field` object.** Spread it so `value`, `onChange`, `onBlur`, `name`, and `ref` stay connected.
+- **Selects need their props connected by hand.** `Select` reports changes through `onValueChange`, while `ref` and `onBlur` belong on `SelectTrigger`, so that it receives focus when validation fails.
+
+## Native and controlled inputs
+
+- `Input` and `Textarea` are native elements, so you can use [`register`](/docs/useform/register) instead of `Controller`: `<Input {...form.register("username")} />`.
+- Use `Controller` for components with their own change event, such as `Select`, `Checkbox`, `Switch`, and date pickers.
+- Define every controlled field in `defaultValues`; avoid `undefined` as a controlled value.
+
+## Older projects
+
+Earlier versions of the shadcn/ui guide used `Form`, `FormField`, `FormItem`, `FormControl`, and `FormMessage` from `@/components/ui/form`. These are wrappers around React Hook Form's [`FormProvider`](/docs/formprovider) and `Controller`. If your project already has that file, it keeps working, and you can move one field at a time.
+
+That `Form` only provides form context. It is not React Hook Form's own [`Form` component](/docs/useform/form), which can send values to an endpoint or Server Action.
+
+See the dedicated [Zod guide](/integrations/zod), [`Controller`](/docs/usecontroller/controller), and [`FormProvider`](/docs/formprovider).

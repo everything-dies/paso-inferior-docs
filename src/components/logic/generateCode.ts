@@ -1,0 +1,92 @@
+import type { GlobalState } from "little-state-machine"
+
+export default (formData: GlobalState["formData"]) => {
+  return `import React from 'react';
+import { useForm } from 'react-hook-form';
+
+export default function App() {
+  const { register, handleSubmit, formState: { errors } } = useForm();
+  const onSubmit = data => console.log(data);
+  console.log(errors);
+  
+  return (
+    <form onSubmit={handleSubmit(onSubmit)}>
+${
+  Array.isArray(formData)
+    ? formData.reduce(
+        (
+          previous,
+          {
+            type,
+            name,
+            required,
+            max,
+            min,
+            maxLength,
+            minLength,
+            pattern,
+            options,
+          }
+        ) => {
+          const ref = `{...register${
+            required ? `("${name}", { required: true })` : `("${name}")`
+          }}`
+          if (type === "select") {
+            const select = `      <select ${ref}>\n${(options || "")
+              .split(";")
+              .filter(Boolean)
+              .reduce((temp, option) => {
+                return (
+                  temp +
+                  `        <option value="${option}">${option}</option>\n`
+                )
+              }, "")}      </select>\n`
+
+            return previous + select
+          }
+
+          if (type === "radio") {
+            const select = `\n${(options || "")
+              .split(";")
+              .filter(Boolean)
+              .reduce((temp, option) => {
+                return (
+                  temp +
+                  `      <input ${ref} type="${type}" value="${option}" />\n`
+                )
+              }, "")}`
+
+            return previous + select
+          }
+
+          const rules = [
+            required && "required: true",
+            max && `max: ${max}`,
+            min && `min: ${min}`,
+            minLength && `minLength: ${minLength}`,
+            maxLength && `maxLength: ${maxLength}`,
+            pattern && `pattern: /${pattern}/i`,
+          ].filter(Boolean)
+          const register = rules.length
+            ? `{...register("${name}", {${rules.join(", ")}})}`
+            : ref
+
+          if (type === "textarea") {
+            const select = `      <textarea ${register} />\n`
+            return previous + select
+          }
+
+          return (
+            previous +
+            `      <input type="${type}" placeholder="${name}" ${register} />\n`
+          )
+        },
+        ""
+      )
+    : ""
+}
+      <input type="submit" />
+    </form>
+  );
+}`
+}
